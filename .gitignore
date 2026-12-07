@@ -1,0 +1,16 @@
+# 构建产物：全部可从 src/ 重建
+bin/
+obj/
+dist/
+*.pck
+
+# Godot 导入缓存
+.godot/
+
+# 游戏存档/账本造成的运行期文件
+*.json.tmp
+
+# 编辑器
+.vs/
+.idea/
+*.user

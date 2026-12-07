@@ -1,0 +1,12 @@
+{
+  "id": "TrueRandom",
+  "name": "真随机 (True Random)",
+  "author": "Coll-ed",
+  "description": "把尖塔的「整局一个字符串种子确定性派生」改成真随机，同时保留结果的记忆性：随机只发生一次，出了结果就落表锁定，读档回来复用同一条记录。于是 SL 既不能重掷已发生的事，也无法预知还没发生的事——考验的是临场反应，而不是背答案。Replace the run-wide deterministic seed with true randomness backed by a persistent result ledger: outcomes are rolled once and locked, so save-scumming can neither reroll the past nor predict the future.",
+  "version": "1.0.0",
+  "min_game_version": "0.114.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": true
+}

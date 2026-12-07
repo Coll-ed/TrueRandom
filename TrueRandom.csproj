@@ -1,0 +1,69 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+
+  <!--
+    TrueRandom —— 「真随机」本地工程（源码级）
+
+    目标：把原版「整局由一个字符串种子确定性派生」改成
+      「每次随机都真随机，但结果一旦产生就落表锁定」。
+
+    依据（0.114 反编译）：
+      RunRngSet         13 条流，全部由 Seed = hash(stringSeed) 派生
+      Rng               _counter + MegaRandom(xoshiro256**)，ToSerializable 把状态整份存盘
+      SerializableRng   所以读档后 RNG 精确复原 —— 这正是 SL 能重放的根
+      CardPileCmd.DrawInternal  取 drawPile.Cards.First()，抽牌顺序 = 抽牌堆顺序
+      CardPile.RandomizeOrderInternal  UnstableShuffle(= Fisher-Yates)
+      RandomBranchState.GetNextState  按 GetStateWeight 加权随机（UseOnlyOnce / cooldown 约束）
+      MoveState.GetNextState          返回 FollowUpStateId —— 作者写死的固定链条，不可打乱
+
+    本模组不替换任何游戏的统计分布：
+      · 抽牌堆整体重排后仍是「均匀无放回」—— 与一次洗牌同分布；
+      · 怪物意图仍按原作权重（可开关为等概率），只是随机源换成不可预测的。
+    改动的只有「可预测性」这一项。
+
+    引用全部来自工作区 ..\_refs\，不触碰游戏安装目录。
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>true</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>TrueRandom</AssemblyName>
+    <RootNamespace>TrueRandom</RootNamespace>
+    <Version>1.0.0</Version>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
+    <PathMap>$(AppOutputBase)=.\</PathMap>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+    <NoWarn>$(NoWarn);MSB3270;CS8632;CS8600;CS8602;CS8604;CS8618;CS8625</NoWarn>
+    <DistDir>$(MSBuildProjectDirectory)\dist\TrueRandom</DistDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2">
+      <HintPath>..\_refs\game\sts2.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>..\_refs\game\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GodotSharp">
+      <HintPath>..\_refs\game\GodotSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="StageToDist" AfterTargets="Build">
+    <MakeDir Directories="$(DistDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(DistDir)" ContinueOnError="WarnAndContinue" />
+    <Message Text="[TrueRandom] 暂存 → $(DistDir)" Importance="high" />
+  </Target>
+
+</Project>

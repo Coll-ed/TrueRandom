@@ -88,3 +88,13 @@
 - 关掉：`settings.json` 里 `enabled: false`（等价于完全原版）。
 - 彻底移除：删掉 `<mods>\TrueRandom\` 整个目录。
 - 记录表：`<mods>\TrueRandom\ledger\*.json`，删掉即清空全部记忆（不影响存档）。
+
+---
+
+## 安装
+
+- 创意工坊订阅：<https://steamcommunity.com/sharedfiles/filedetails/?id=3852264957>
+- 或把 `dist\TrueRandom\` 放进 `<游戏目录>\mods\TrueRandom\`。
+
+构建：`pwsh -File build.ps1`（需要 .NET 9 SDK）。装进游戏：`pwsh -File install.ps1`。
+
